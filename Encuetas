@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sistema de Encuestas - Comunidad</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 20px;
+    }
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+      overflow: hidden;
+    }
+    .header {
+      background: linear-gradient(135deg, #2196F3 0%, #00BCD4 100%);
+      padding: 30px;
+      color: white;
+      text-align: center;
+    }
+    .header h1 { font-size: 28px; margin-bottom: 5px; }
+    .content { padding: 40px; }
+    .form-group { margin-bottom: 20px; }
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      color: #333;
+      font-weight: 600;
+      font-size: 14px;
+    }
+    .form-group select, .form-group input, .form-group textarea {
+      width: 100%;
+      padding: 12px 15px;
+      border: 2px solid #e0e0e0;
+      border-radius: 8px;
+      font-size: 14px;
+      font-family: inherit;
+    }
+    .form-group select:focus, .form-group input:focus, .form-group textarea:focus {
+      outline: none;
+      border-color: #2196F3;
+      box-shadow: 0 0 0 3px rgba(33, 150, 243, 0.1);
+    }
+    .btn {
+      width: 100%;
+      padding: 15px;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+      background: linear-gradient(135deg, #2196F3 0%, #00BCD4 100%);
+      color: white;
+      margin-top: 20px;
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .btn:disabled { background: #ccc; cursor: not-allowed; transform: none; }
+    .radio-group { display: flex; flex-direction: column; gap: 10px; }
+    .radio-option {
+      background: #f9f9f9;
+      padding: 15px;
+      border-radius: 8px;
+      border: 2px solid #e0e0e0;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    .radio-option:hover { border-color: #2196F3; background: #f5f9ff; }
+    .radio-option input { margin-right: 10px; }
+    .success {
+      text-align: center;
+      padding: 60px 20px;
+    }
+    .success-icon { font-size: 80px; margin-bottom: 20px; }
+    .info-box {
+      background: #e3f2fd;
+      border-left: 4px solid #2196F3;
+      padding: 15px;
+      border-radius: 8px;
+      margin: 20px 0;
+      font-size: 14px;
+    }
+    .hidden { display: none; }
+    textarea { min-height: 100px; resize: vertical; }
+    .scale-btns {
+      display: flex;
+      gap: 10px;
+      justify-content: space-between;
+    }
+    .scale-btn {
+      flex: 1;
+      padding: 15px;
+      border: 2px solid #e0e0e0;
+      border-radius: 8px;
+      background: white;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.3s;
+      text-align: center;
+    }
+    .scale-btn:hover { border-color: #2196F3; transform: translateY(-2px); }
+    .scale-btn.selected { border-color: #2196F3; background: #e3f2fd; }
+    @media (max-width: 600px) {
+      .content { padding: 20px; }
+      .scale-btns { flex-wrap: wrap; }
+      .scale-btn { min-width: 60px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>📋 Encuesta a Propietarios</h1>
+      <p>Votación Anónima - Comunidad</p>
+    </div>
+    
+    <div class="content" id="formScreen">
+      <div class="info-box">
+        <strong>ℹ️ Información:</strong>
+        <p>• Esta encuesta es completamente anónima</p>
+        <p>• Solo necesitas identificar tu departamento</p>
+        <p>• Tus respuestas se enviarán por email al administrador</p>
+      </div>
+
+      <form id="surveyForm">
+        <!-- IDENTIFICACIÓN -->
+        <div class="form-group">
+          <label for="torre">Torre *</label>
+          <select id="torre" required>
+            <option value="">Selecciona...</option>
+            <option value="Torre 1">Torre 1</option>
+            <option value="Torre 2">Torre 2</option>
+            <option value="Torre 3">Torre 3</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="piso">Piso *</label>
+          <select id="piso" required>
+            <option value="">Selecciona...</option>
+            <option value="1">Piso 1</option>
+            <option value="2">Piso 2</option>
+            <option value="3">Piso 3</option>
+            <option value="4">Piso 4</option>
+            <option value="5">Piso 5</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="depto">Departamento *</label>
+          <input type="text" id="depto" placeholder="Ej: 101, 102, 201..." required>
+        </div>
+
+        <hr style="margin: 30px 0; border: none; border-top: 2px solid #f0f0f0;">
+
+        <!-- PREGUNTA 1 -->
+        <div class="form-group">
+          <label>1. ¿Está satisfecho con el mantenimiento del edificio? *</label>
+          <div class="radio-group">
+            <label class="radio-option">
+              <input type="radio" name="q1" value="Muy satisfecho" required>
+              Muy satisfecho
+            </label>
+            <label class="radio-option">
+              <input type="radio" name="q1" value="Satisfecho" required>
+              Satisfecho
+            </label>
+            <label class="radio-option">
+              <input type="radio" name="q1" value="Neutral" required>
+              Neutral
+            </label>
+            <label class="radio-option">
+              <input type="radio" name="q1" value="Insatisfecho" required>
+              Insatisfecho
+            </label>
+          </div>
+        </div>
+
+        <!-- PREGUNTA 2 -->
+        <div class="form-group">
+          <label>2. ¿Aprueba el aumento de la cuota de mantenimiento? *</label>
+          <div class="radio-group">
+            <label class="radio-option">
+              <input type="radio" name="q2" value="Sí" required>
+              Sí
+            </label>
+            <label class="radio-option">
+              <input type="radio" name="q2" value="No" required>
+              No
+            </label>
+          </div>
+        </div>
+
+        <!-- PREGUNTA 3 -->
+        <div class="form-group">
+          <label>3. Califique la atención del personal (1-5) *</label>
+          <div class="scale-btns">
+            <div class="scale-btn" onclick="selectScale('q3', '1')">1</div>
+            <div class="scale-btn" onclick="selectScale('q3', '2')">2</div>
+            <div class="scale-btn" onclick="selectScale('q3', '3')">3</div>
+            <div class="scale-btn" onclick="selectScale('q3', '4')">4</div>
+            <div class="scale-btn" onclick="selectScale('q3', '5')">5</div>
+          </div>
+          <input type="hidden" id="q3" name="q3" required>
+        </div>
+
+        <!-- PREGUNTA 4 -->
+        <div class="form-group">
+          <label for="q4">4. Comentarios o sugerencias</label>
+          <textarea id="q4" name="q4" placeholder="Escribe aquí tus comentarios..."></textarea>
+        </div>
+
+        <button type="submit" class="btn">Enviar Encuesta</button>
+      </form>
+    </div>
+
+    <div class="content hidden" id="successScreen">
+      <div class="success">
+        <div class="success-icon">✅</div>
+        <h2 style="color: #4CAF50; margin-bottom: 20px;">¡Encuesta Completada!</h2>
+        <p style="color: #666;">Gracias por tu participación.</p>
+        <p style="color: #999; margin-top: 30px; font-size: 14px;">
+          Tus respuestas han sido registradas.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Configuración - CAMBIAR ESTO
+    const CONFIG = {
+      EMAIL_DESTINO: 'administrador@edificio.com', // Email donde llegarán las respuestas
+      WEBHOOK_URL: '' // Opcional: URL de webhook (ver instrucciones abajo)
+    };
+
+    function selectScale(questionId, value) {
+      document.getElementById(questionId).value = value;
+      
+      // Actualizar visual
+      const container = event.target.closest('.scale-btns');
+      container.querySelectorAll('.scale-btn').forEach(btn => {
+        btn.classList.remove('selected');
+      });
+      event.target.classList.add('selected');
+    }
+
+    document.getElementById('surveyForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      
+      // Recopilar datos
+      const formData = new FormData(e.target);
+      const data = {
+        timestamp: new Date().toISOString(),
+        identificador: `${formData.get('torre')}-Piso ${formData.get('piso')}-Depto ${formData.get('depto')}`,
+        respuestas: {
+          torre: formData.get('torre'),
+          piso: formData.get('piso'),
+          depto: formData.get('depto'),
+          q1_satisfaccion: formData.get('q1'),
+          q2_aumento_cuota: formData.get('q2'),
+          q3_calificacion_personal: formData.get('q3'),
+          q4_comentarios: formData.get('q4') || 'Sin comentarios'
+        }
+      };
+
+      // Preparar email
+      const emailBody = `
+Nueva Respuesta de Encuesta
+==========================
+
+Fecha: ${new Date().toLocaleString('es-PE')}
+Departamento: ${data.identificador}
+
+RESPUESTAS:
+-----------
+1. Satisfacción con mantenimiento: ${data.respuestas.q1_satisfaccion}
+2. Aprueba aumento de cuota: ${data.respuestas.q2_aumento_cuota}
+3. Calificación del personal: ${data.respuestas.q3_calificacion_personal}/5
+4. Comentarios: ${data.respuestas.q4_comentarios}
+      `.trim();
+
+      // OPCIÓN 1: Abrir cliente de email (funciona siempre)
+      const mailtoLink = `mailto:${CONFIG.EMAIL_DESTINO}?subject=Encuesta - ${data.identificador}&body=${encodeURIComponent(emailBody)}`;
+      
+      // OPCIÓN 2: Si tienes webhook configurado
+      if (CONFIG.WEBHOOK_URL) {
+        try {
+          await fetch(CONFIG.WEBHOOK_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+          });
+          mostrarExito();
+        } catch (error) {
+          // Si falla, usar mailto como fallback
+          window.location.href = mailtoLink;
+        }
+      } else {
+        // Usar mailto por defecto
+        window.location.href = mailtoLink;
+        setTimeout(mostrarExito, 1000);
+      }
+    });
+
+    function mostrarExito() {
+      document.getElementById('formScreen').classList.add('hidden');
+      document.getElementById('successScreen').classList.remove('hidden');
+    }
+
+    // Guardar en localStorage para evitar duplicados
+    window.addEventListener('load', function() {
+      const yaVoto = localStorage.getItem('encuesta_completada');
+      if (yaVoto) {
+        if (confirm('Ya has completado esta encuesta anteriormente. ¿Deseas votar nuevamente?')) {
+          localStorage.removeItem('encuesta_completada');
+        } else {
+          mostrarExito();
+        }
+      }
+    });
+
+    document.getElementById('surveyForm').addEventListener('submit', function() {
+      localStorage.setItem('encuesta_completada', 'true');
+    });
+  </script>
+</body>
+</html>
+
+<!-- 
+═══════════════════════════════════════════════════════════════
+INSTRUCCIONES DE USO:
+═══════════════════════════════════════════════════════════════
+
+OPCIÓN A: HOSTING GRATIS
+-------------------------
+1. Guarda este archivo como "encuesta.html"
+2. Súbelo a alguno de estos servicios:
+   - GitHub Pages (gratis, https://pages.github.com)
+   - Netlify Drop (gratis, arrastra y suelta)
+   - Vercel (gratis)
+   - Google Drive (público)
+
+OPCIÓN B: ENVIAR POR WHATSAPP/EMAIL
+------------------------------------
+1. Guarda como "encuesta.html"
+2. Compártelo directamente
+3. Los usuarios lo abren en su navegador
+
+OPCIÓN C: INTEGRAR CON WEBHOOK
+-------------------------------
+Para enviar respuestas automáticamente a Google Sheets:
+
+1. Usa Zapier/Make/n8n para crear un webhook
+2. Copia la URL del webhook
+3. Pégala en CONFIG.WEBHOOK_URL arriba
+4. Las respuestas llegarán automáticamente
+
+WEBHOOK GRATUITO CON GOOGLE SHEETS:
+1. Crea un Google Sheet
+2. Ve a Extensions > Apps Script
+3. Pega este código:
+
+function doPost(e) {
+  const sheet = SpreadsheetApp.getActiveSheet();
+  const data = JSON.parse(e.postData.contents);
+  
+  sheet.appendRow([
+    data.timestamp,
+    data.identificador,
+    data.respuestas.q1_satisfaccion,
+    data.respuestas.q2_aumento_cuota,
+    data.respuestas.q3_calificacion_personal,
+    data.respuestas.q4_comentarios
+  ]);
+  
+  return ContentService.createTextOutput('OK');
+}
+
+4. Implementa como Web App (acceso: Anyone)
+5. Copia la URL y úsala como WEBHOOK_URL
+
+═══════════════════════════════════════════════════════════════
+-->
